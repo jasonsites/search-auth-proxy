@@ -1,31 +1,25 @@
-FROM node:18
+FROM node:26.15.0-bookworm-slim AS base
+WORKDIR /app
 
-LABEL maintainer="email@jasonsites.com"
+FROM base AS install
+RUN npm install -g npm@12.2.3
+COPY package.json package-lock.json ./
 
-ENV APP /home/app
-ENV NODE_ENV production
+FROM install AS build
+RUN npm ci
+COPY tsconfig*.json .oxlintrc.json .oxfmtrc.json ./
+COPY src/ src/
+COPY test/ test/
+RUN npm run typecheck && npm run lint && npm run format:check && npm test && npm run build
 
-RUN apt-get update && \
-  apt-get upgrade -y && \
-  wget https://github.com/Yelp/dumb-init/releases/download/v1.2.1/dumb-init_1.2.1_amd64.deb && \
-  dpkg -i dumb-init_*.deb && \
-  useradd --user-group --create-home --shell /bin/false app
+FROM install AS production
+RUN npm ci --omit=dev
 
-WORKDIR $APP
-COPY package*.json ./
-RUN chown -R app:app $APP/*
-USER app
-RUN npm i --production
-
-USER root
-COPY bin bin/
-RUN chmod +x bin/proxy-es-aws
-COPY src src/
-RUN chown -R app:app $APP/*
-USER app
-
-EXPOSE 9210
-
-ENTRYPOINT ["/usr/bin/dumb-init", "--"]
-
-CMD ["node", "."]
+FROM base AS runtime
+ENV NODE_ENV=production HOST=0.0.0.0
+COPY --from=production /app/node_modules node_modules/
+COPY --from=build --chmod=0644 /app/package.json ./
+COPY --from=build /app/dist dist/
+USER node
+EXPOSE 9200
+CMD ["node", "dist/index.js"]

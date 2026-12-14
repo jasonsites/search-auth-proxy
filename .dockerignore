@@ -1,9 +1,8 @@
-.DS_Store
-.dockerignore
-.git
-.gitignore
-.vscode/
-Dockerfile
-compose.yml
-node_modules
-npm-debug.log
+*
+!package.json
+!package-lock.json
+!tsconfig*.json
+!.oxlintrc.json
+!.oxfmtrc.json
+!src/
+!test/
