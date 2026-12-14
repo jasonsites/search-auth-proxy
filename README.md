@@ -33,6 +33,11 @@ no host npm install is needed.
 
 ### Checking the release candidate
 
+The [CI workflow](.github/workflows/ci.yml) runs on pull requests, pushes to
+`main` and manual dispatch. It installs the Node and npm versions pinned in
+`.nvmrc` and `package.json`, audits dependencies and runs the development
+and release checks. It does not publish packages or images.
+
 After `npm ci`, run `npm run test:release` with `tar`, a local Docker daemon
 and registry access. This checks the actual tarball contents, installs it in
 a temporary directory and audits that installation. It builds the final
