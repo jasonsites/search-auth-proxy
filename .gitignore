@@ -1,4 +1,13 @@
-_notes.md
+# Agents
+.agents
+.claude
+.codegraph
+.opencode
+.pi
+
+# Artifacts
+.artifacts/
+.references/
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos,linux,node,visualstudiocode,vim,intellij+all
 # Edit at https://www.toptal.com/developers/gitignore?templates=macos,linux,node,visualstudiocode,vim,intellij+all
